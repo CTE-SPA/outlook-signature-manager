@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>CTE Office.js Test</title>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+    <h1>CTE Outlook Signature Manager</h1>
+    <p id="status">Verifica Office.js in corso...</p>
+    <script>
+        if (typeof Office !== "undefined") {
+            document.getElementById("status").textContent =
+                "OFFICE.JS CARICATO CORRETTAMENTE";
+        } else {
+            document.getElementById("status").textContent =
+                "ERRORE CARICAMENTO OFFICE.JS";
+        }
+    </script>
+</body>
+</html>
