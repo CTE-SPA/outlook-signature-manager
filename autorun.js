@@ -1,0 +1,1 @@
+function CTEOnNewMessageCompose(event){try{Office.context.mailbox.item.notificationMessages.addAsync("CTEAutoTest",{type:"informationalMessage",message:"CTE AUTO TEST - Attivazione automatica riuscita",icon:"Icon.16",persistent:false},function(result){event.completed();});}catch(e){event.completed();}} Office.actions.associate("CTEOnNewMessageCompose",CTEOnNewMessageCompose);
