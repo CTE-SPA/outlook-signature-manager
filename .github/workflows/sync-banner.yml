@@ -1,6 +1,11 @@
 name: CTE Banner Sync
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+concurrency:
+  group: cte-banner-pages
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
