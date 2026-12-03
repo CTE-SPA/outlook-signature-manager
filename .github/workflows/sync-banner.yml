@@ -12,6 +12,8 @@ jobs:
   validate-banner:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.compare-site.outputs.changed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
@@ -37,12 +39,35 @@ jobs:
           test "$(find _site -maxdepth 1 -type f | wc -l)" -eq 17
           ls -lah _site
           sha256sum _site/banner.png
+      - name: Calculate site fingerprint
+        run: python .github/scripts/site_fingerprint.py _site
+      - name: Compare published site
+        id: compare-site
+        run: |
+          LOCAL=$(cat _site/site-version.sha256)
+          REMOTE=""
+          if REMOTE=$(curl --fail --silent --show-error --location --max-time 30 --max-filesize 1024 --header "Cache-Control: no-cache" "https://cte-spa.github.io/outlook-signature-manager/site-version.sha256?cte_check=$(date +%s%N)"); then
+            echo "Published SHA256: $REMOTE"
+          else
+            REMOTE=""
+            echo "Published fingerprint unavailable; deployment required"
+          fi
+          echo "Local SHA256: $LOCAL"
+          if [ "$LOCAL" = "$REMOTE" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Site unchanged; deployment skipped"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Site changed; deployment required"
+          fi
       - name: Upload Pages artifact
+        if: ${{ steps.compare-site.outputs.changed == 'true' }}
         uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: _site
   deploy-pages:
     needs: validate-banner
+    if: ${{ needs.validate-banner.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
