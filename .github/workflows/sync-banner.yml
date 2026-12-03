@@ -24,3 +24,15 @@ jobs:
           curl --fail --silent --show-error --location --cookie "" --max-time 60 --max-filesize 10485760 --header "Cache-Control: no-cache" --output banner.png "https://cteliftcom.sharepoint.com/:i:/s/CTEMarketingAssets/IQBnRvAteUT8RYn_eX9QQkIBAW2qJg-KQjbJ1SLeBSRLC-0?e=7oth3e&download=1&cte_sync=$(date +%s%N)"
       - name: Validate banner
         run: python .github/scripts/validate_banner.py banner.png
+      - name: Prepare Pages site
+        run: |
+          mkdir -p _site
+          cp README.md autorun.html autorun.js commands.html commands.js icon-128.png icon-16.png icon-32.png icon-64.png icon-80.png office-test.html taskpane.html taskpane.js test.html test.js banner.png _site/
+          touch _site/.nojekyll
+          test "$(find _site -maxdepth 1 -type f | wc -l)" -eq 17
+          ls -lah _site
+          sha256sum _site/banner.png
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
